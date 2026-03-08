@@ -71,7 +71,7 @@
             groupBox2.Size = new Size(1183, 422);
             groupBox2.TabIndex = 5;
             groupBox2.TabStop = false;
-            groupBox2.Text = "Danh sách loại sản phẩm";
+            groupBox2.Text = "Danh sách Nhân viên";
             // 
             // dataGridView
             // 
@@ -89,6 +89,7 @@
             dataGridView.RowHeadersWidth = 51;
             dataGridView.Size = new Size(1177, 396);
             dataGridView.TabIndex = 0;
+            dataGridView.CellFormatting += dataGridView_CellFormatting;
             // 
             // ID
             // 

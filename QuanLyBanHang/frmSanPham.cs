@@ -1,11 +1,12 @@
-﻿using QuanLyBanHang.Data;
+﻿using ClosedXML.Excel;
+using QuanLyBanHang.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using System.Drawing; // Thư viện để dùng SolidBrush và Graphics
 
 namespace QuanLyBanHang
 {
@@ -101,11 +102,21 @@ namespace QuanLyBanHang
             numDonGia.DataBindings.Add("Value", bindingSource, "DonGia", false, DataSourceUpdateMode.Never);
 
             picHinhAnh.DataBindings.Clear();
-            Binding hinhAnh = new Binding("ImageLocation", bindingSource, "HinhAnh");
-            hinhAnh.Format += (s, e) =>
+            Binding hinhAnh = new Binding("ImageLocation", bindingSource, "HinhAnh", true); // Thêm true để kích hoạt formatting
+
+            hinhAnh.Format += (s, ev) =>
             {
-                e.Value = Path.Combine(imagesFolder, e.Value.ToString());
+                // Kiểm tra nếu e.Value null hoặc rỗng thì không xử lý
+                if (ev.Value == null || string.IsNullOrWhiteSpace(ev.Value.ToString()))
+                {
+                    ev.Value = ""; // Hoặc đường dẫn đến một ảnh mặc định "no-image.png"
+                }
+                else
+                {
+                    ev.Value = Path.Combine(imagesFolder, ev.Value.ToString());
+                }
             };
+
             picHinhAnh.DataBindings.Add(hinhAnh);
             dataGridView.DataSource = bindingSource;
         }
@@ -114,7 +125,8 @@ namespace QuanLyBanHang
         {
             xuLyThem = false;
             BatTatChucNang(true);
-            id = Convert.ToInt32(dataGridView.CurrentRow.Cells["STT"].Value.ToString());
+            // Sửa trong btnSua_Click và btnXoa_Click
+            id = Convert.ToInt32(dataGridView.CurrentRow.Cells["ID"].Value);
         }
 
         private void btnXoa_Click(object sender, EventArgs e)
@@ -194,7 +206,10 @@ namespace QuanLyBanHang
                             sp.DonGia = (int)numDonGia.Value;
                             sp.MoTa = txtMoTa.Text;
                             sp.HinhAnh = fileName;
-                            if (!string.IsNullOrEmpty(fileName)) sp.HinhAnh = fileName;
+                            if (!string.IsNullOrEmpty(fileName))
+                            {
+                                sp.HinhAnh = fileName;
+                            }
                         }
                     }
 
@@ -238,11 +253,16 @@ namespace QuanLyBanHang
 
         private void dataGridView_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (dataGridView.Columns[e.ColumnIndex].Name == "HinhAnh")
+            if (dataGridView.Columns[e.ColumnIndex].Name == "HinhAnh" && e.Value != null)
             {
-                Image image = Image.FromFile(Path.Combine(imagesFolder, e.Value.ToString()));
-                image = new Bitmap(image, 24, 24);
-                e.Value = image;
+                string path = Path.Combine(imagesFolder, e.Value.ToString());
+                if (File.Exists(path))
+                {
+                    using (Image image = Image.FromFile(path))
+                    {
+                        e.Value = new Bitmap(image, 24, 24);
+                    }
+                }
             }
         }
 
@@ -295,8 +315,149 @@ namespace QuanLyBanHang
                 picHinhAnh.Invalidate(); // Vẽ lại giao diện
             }
         }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Title = "Nhập dữ liệu từ tập tin Excel";
+            openFileDialog.Filter = "Tập tin Excel|*.xls;*.xlsx";
+            openFileDialog.Multiselect = false;
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    using (XLWorkbook workbook = new XLWorkbook(openFileDialog.FileName))
+                    {
+                        IXLWorksheet worksheet = workbook.Worksheet(1);
+                        bool firstRow = true;
+                        string readRange = "1:1";
+                        foreach (IXLRow row in worksheet.RowsUsed())
+                        {
+                            // Đọc dòng tiêu đề (dòng đầu tiên)
+                            if (firstRow)
+                            {
+                                readRange = string.Format("{0}:{1}", 1, row.LastCellUsed().Address.ColumnNumber);
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                    table.Columns.Add(cell.Value.ToString());
+                                firstRow = false;
+                            }
+                            else // Đọc các dòng nội dung (các dòng tiếp theo)
+                            {
+                                table.Rows.Add();
+                                int cellIndex = 0;
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                {
+                                    table.Rows[table.Rows.Count - 1][cellIndex] = cell.Value.ToString();
+                                    cellIndex++;
+                                }
+                            }
+                        }
+                        if (table.Rows.Count > 0)
+                        {
+                            foreach (DataRow r in table.Rows)
+                            {
+                                SanPham sp = new SanPham
+                                {
+                                    TenSanPham = r["Tên Sản Phẩm"].ToString(),
+                                    LoaiSanPhamID = context.LoaiSanPham.FirstOrDefault(l => l.TenLoai == r["Phân loại"].ToString())?.ID ?? 0,
+                                    HangSanXuatID = context.HangSanXuat.FirstOrDefault(h => h.TenHangSanXuat == r["Hàng sản xuất"].ToString())?.ID ?? 0,
+                                    SoLuong = int.TryParse(r["Số Lượng"].ToString(), out int soLuong) ? soLuong : 0,
+                                    DonGia = (int)(decimal.TryParse(r["Đơn Giá (VNĐ)"].ToString(), out decimal donGia) ? donGia : 0)
+                                };
+                                context.SanPham.Add(sp);
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show("Đã nhập thành công " + table.Rows.Count + " dòng.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            frmSanPham_Load(sender, e);
+                        }
+                        if (firstRow)
+                            MessageBox.Show("Tập tin Excel rỗng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
+            }
+        }
+
+        private void btnXuat_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog
+            {
+                Filter = "Excel Workbook|*.xlsx",
+                FileName = "DanhSachSanPham.xlsx"
+            };
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // Tạo cấu trúc bảng khớp với DataGridView của bạn
+                    DataTable table = new DataTable();
+                    table.Columns.Add("Mã SP", typeof(int));
+                    table.Columns.Add("Phân loại", typeof(string));
+                    table.Columns.Add("Hàng sản xuất", typeof(string));
+                    table.Columns.Add("Tên Sản Phẩm", typeof(string));
+                    table.Columns.Add("Số Lượng", typeof(int));
+                    table.Columns.Add("Đơn Giá (VNĐ)", typeof(double));
+
+                    var list = context.SanPham.ToList();
+                    foreach (var sp in list)
+                    {
+                        table.Rows.Add(
+                            sp.ID,
+                            sp.LoaiSanPham?.TenLoai,
+                            sp.HangSanXuat?.TenHangSanXuat,
+                            sp.TenSanPham,
+                            sp.SoLuong,
+                            Convert.ToDouble(sp.DonGia)
+                        );
+                    }
+
+                    using (var wb = new XLWorkbook())
+                    {
+                        var ws = wb.Worksheets.Add(table, "SanPham");
+
+                        // 1. Trang trí tiêu đề (Dòng 1)
+                        var header = ws.Range(1, 1, 1, 6);
+                        header.Style.Font.Bold = true;
+                        header.Style.Fill.BackgroundColor = XLColor.FromHtml("#D9EAD3"); // Màu xanh lá nhạt
+                        header.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                        // 2. Định dạng cột Đơn Giá có dấu phân cách nghìn (1,000,000)
+                        ws.Column(6).Style.NumberFormat.Format = "#,##0";
+
+                        // 3. Kẻ khung (Borders) cho toàn bộ bảng dữ liệu
+                        var dataRange = ws.RangeUsed();
+                        dataRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                        dataRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+                        // 4. Tự động căn chỉnh độ rộng cột theo nội dung
+                        ws.Columns().AdjustToContents();
+
+                        wb.SaveAs(sfd.FileName);
+                    }
+                    MessageBox.Show("Xuất danh mục sản phẩm thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show("Lỗi: " + ex.Message); }
+            }
+        }
+
+        private void dataGridView_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            string stt = (e.RowIndex + 1).ToString();
+
+            // Khởi tạo bút vẽ với màu chữ của Header
+            using (SolidBrush b = new SolidBrush(dataGridView.RowHeadersDefaultCellStyle.ForeColor))
+            {
+                // Vẽ chuỗi ký tự vào cột đầu trang (Row Header)
+                e.Graphics.DrawString(stt, e.InheritedRowStyle.Font, b, e.RowBounds.Location.X + 10, e.RowBounds.Location.Y + 4);
+            }
+        }
     }
-        public static class StringExtensions
+    public static class StringExtensions
         {
             public static string GenerateSlug(this string phrase)
             {

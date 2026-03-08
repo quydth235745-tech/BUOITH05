@@ -29,7 +29,9 @@
         private void InitializeComponent()
         {
             groupBox1 = new GroupBox();
+            btnXuat = new Button();
             btnThoat = new Button();
+            btnNhap = new Button();
             btnHuyBo = new Button();
             btnLuu = new Button();
             btnXoa = new Button();
@@ -48,7 +50,9 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(btnXuat);
             groupBox1.Controls.Add(btnThoat);
+            groupBox1.Controls.Add(btnNhap);
             groupBox1.Controls.Add(btnHuyBo);
             groupBox1.Controls.Add(btnLuu);
             groupBox1.Controls.Add(btnXoa);
@@ -63,6 +67,18 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Thông tin loại sản phẩm";
             // 
+            // btnXuat
+            // 
+            btnXuat.BackColor = Color.LightGray;
+            btnXuat.Font = new Font("Times New Roman", 12F);
+            btnXuat.Location = new Point(100, 102);
+            btnXuat.Name = "btnXuat";
+            btnXuat.Size = new Size(82, 41);
+            btnXuat.TabIndex = 12;
+            btnXuat.Text = "Xuất...";
+            btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
+            // 
             // btnThoat
             // 
             btnThoat.Font = new Font("Times New Roman", 12F);
@@ -73,6 +89,18 @@
             btnThoat.Text = "Thoát";
             btnThoat.UseVisualStyleBackColor = true;
             btnThoat.Click += btnThoat_Click;
+            // 
+            // btnNhap
+            // 
+            btnNhap.BackColor = Color.LightGray;
+            btnNhap.Font = new Font("Times New Roman", 12F);
+            btnNhap.Location = new Point(0, 101);
+            btnNhap.Name = "btnNhap";
+            btnNhap.Size = new Size(82, 41);
+            btnNhap.TabIndex = 11;
+            btnNhap.Text = "Nhập...";
+            btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // btnHuyBo
             // 
@@ -176,11 +204,12 @@
             dataGridView.RowHeadersWidth = 51;
             dataGridView.Size = new Size(996, 360);
             dataGridView.TabIndex = 0;
+            dataGridView.CellContentClick += dataGridView_CellContentClick;
             // 
             // ID
             // 
             ID.DataPropertyName = "ID";
-            ID.FillWeight = 32.08556F;
+            ID.FillWeight = 52.1283722F;
             ID.HeaderText = "ID";
             ID.MinimumWidth = 6;
             ID.Name = "ID";
@@ -190,7 +219,7 @@
             // 
             Tenloai.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             Tenloai.DataPropertyName = "Tenloai";
-            Tenloai.FillWeight = 167.914444F;
+            Tenloai.FillWeight = 272.805145F;
             Tenloai.HeaderText = "Tên loại sản phẩm";
             Tenloai.MinimumWidth = 6;
             Tenloai.Name = "Tenloai";
@@ -226,6 +255,8 @@
         private Label label1;
         private GroupBox groupBox2;
         private DataGridView dataGridView;
+        private Button btnXuat;
+        private Button btnNhap;
         private DataGridViewTextBoxColumn ID;
         private DataGridViewTextBoxColumn Tenloai;
     }

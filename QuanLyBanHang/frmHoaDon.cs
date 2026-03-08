@@ -1,4 +1,6 @@
-﻿using QuanLyBanHang.Data;
+﻿using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
+using QuanLyBanHang.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,6 +8,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using ClosedXML.Excel;
 
 namespace QuanLyBanHang
 {
@@ -130,13 +133,62 @@ namespace QuanLyBanHang
 
         private void btnXuatExcel_Click(object sender, EventArgs e)
         {
-            // Cách đơn giản nhất: Copy toàn bộ Grid vào Clipboard rồi dán vào Excel
-            dataGridView.SelectAll();
-            DataObject dataObj = dataGridView.GetClipboardContent();
-            if (dataObj != null)
-                Clipboard.SetDataObject(dataObj);
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Title = "Xuất danh sách Hóa đơn ra Excel";
+            saveFileDialog.Filter = "Excel Files|*.xlsx;*.xls";
+            saveFileDialog.FileName = "HoaDon_" + DateTime.Now.ToString("dd_MM_yyyy") + ".xlsx";
 
-            MessageBox.Show("Đã copy dữ liệu vào Clipboard. Bạn chỉ cần mở Excel và nhấn Ctrl + V", "Xuất Excel nhanh");
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    table.Columns.Add("ID", typeof(int));
+                    table.Columns.Add("Nhân viên", typeof(string));
+                    table.Columns.Add("Khách hàng", typeof(string));
+                    table.Columns.Add("Ngày lập", typeof(string));
+                    table.Columns.Add("Tổng tiền", typeof(double));
+
+                    // 1. Phải dùng đúng tên bảng liên kết là HoaDon_ChiTiet
+                    var listHoaDon = context.HoaDon
+                                            .Include(h => h.NhanVien)
+                                            .Include(h => h.KhachHang)
+                                            .Include(h => h.HoaDon_ChiTiet)
+                                            .ToList();
+
+                    foreach (var hd in listHoaDon)
+                    {
+                        // 2. Tính tổng tiền trực tiếp vì trong Model HoaDon của bạn không có cột TongTien
+                        // Công thức này copy y hệt từ hàm LoadData của bạn để đảm bảo khớp số
+                        double tongTienValue = hd.HoaDon_ChiTiet.Sum(ct => (double?)(ct.SoLuongBan * ct.DonGiaBan)) ?? 0;
+
+                        table.Rows.Add(
+                            hd.ID,
+                            hd.NhanVien?.HoVaTen ?? "N/A",
+                            hd.KhachHang?.HoVaTen ?? "N/A",
+                            hd.NgayLap.ToString("dd/MM/yyyy") ?? "",
+                            tongTienValue // <--- Số tiền sẽ hiện ở đây
+                        );
+                    }
+
+                    using (XLWorkbook wb = new XLWorkbook())
+                    {
+                        var sheet = wb.Worksheets.Add(table, "HoaDon");
+
+                        // 3. Định dạng số có dấu phân cách (1,000,000)
+                        sheet.Column(5).Style.NumberFormat.Format = "#,##0";
+
+                        sheet.Columns().AdjustToContents();
+                        wb.SaveAs(saveFileDialog.FileName);
+                        MessageBox.Show("Xuất file thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Hiện lỗi chi tiết nếu có để dễ sửa
+                    MessageBox.Show("Lỗi: " + ex.Message);
+                }
+            }
         }
 
         private void btnInHoaDon_Click(object sender, EventArgs e)
@@ -150,6 +202,66 @@ namespace QuanLyBanHang
             if (dataGridView.Columns[e.ColumnIndex].Name == "ChiTiet" && e.RowIndex >= 0)
             {
                 btnSua_Click(null, null); // Tận dụng logic của nút sửa để xem/sửa
+            }
+        }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Title = "Nhập dữ liệu từ tập tin Excel";
+            openFileDialog.Filter = "Tập tin Excel|*.xls;*.xlsx";
+            openFileDialog.Multiselect = false;
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    using (XLWorkbook workbook = new XLWorkbook(openFileDialog.FileName))
+                    {
+                        IXLWorksheet worksheet = workbook.Worksheet(1);
+                        bool firstRow = true;
+                        string readRange = "1:1";
+                        foreach (IXLRow row in worksheet.RowsUsed())
+                        {
+                            // Đọc dòng tiêu đề (dòng đầu tiên)
+                            if (firstRow)
+                            {
+                                readRange = string.Format("{0}:{1}", 1, row.LastCellUsed().Address.ColumnNumber);
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                    table.Columns.Add(cell.Value.ToString());
+                                firstRow = false;
+                            }
+                            else // Đọc các dòng nội dung (các dòng tiếp theo)
+                            {
+                                table.Rows.Add();
+                                int cellIndex = 0;
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                {
+                                    table.Rows[table.Rows.Count - 1][cellIndex] = cell.Value.ToString();
+                                    cellIndex++;
+                                }
+                            }
+                        }
+                        if (table.Rows.Count > 0)
+                        {
+                            foreach (DataRow r in table.Rows)
+                            {
+                                LoaiSanPham lsp = new LoaiSanPham();
+                                lsp.TenLoai = r["TenLoai"].ToString();
+                                context.LoaiSanPham.Add(lsp);
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show("Đã nhập thành công " + table.Rows.Count + " dòng.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            frmHoaDon_Load(sender, e);
+                        }
+                        if (firstRow)
+                            MessageBox.Show("Tập tin Excel rỗng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
             }
         }
     }

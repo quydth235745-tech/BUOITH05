@@ -33,7 +33,9 @@
             ID = new DataGridViewTextBoxColumn();
             TenHangSanXuat = new DataGridViewTextBoxColumn();
             groupBox1 = new GroupBox();
+            btnXuat = new Button();
             btnThoat = new Button();
+            btnNhap = new Button();
             btnHuyBo = new Button();
             btnLuu = new Button();
             btnXoa = new Button();
@@ -94,7 +96,9 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(btnXuat);
             groupBox1.Controls.Add(btnThoat);
+            groupBox1.Controls.Add(btnNhap);
             groupBox1.Controls.Add(btnHuyBo);
             groupBox1.Controls.Add(btnLuu);
             groupBox1.Controls.Add(btnXoa);
@@ -109,6 +113,18 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Thông tin hãng sản xuất";
             // 
+            // btnXuat
+            // 
+            btnXuat.BackColor = Color.LightGray;
+            btnXuat.Font = new Font("Times New Roman", 12F);
+            btnXuat.Location = new Point(111, 103);
+            btnXuat.Name = "btnXuat";
+            btnXuat.Size = new Size(82, 41);
+            btnXuat.TabIndex = 14;
+            btnXuat.Text = "Xuất...";
+            btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
+            // 
             // btnThoat
             // 
             btnThoat.Font = new Font("Times New Roman", 12F);
@@ -119,6 +135,18 @@
             btnThoat.Text = "Thoát";
             btnThoat.UseVisualStyleBackColor = true;
             btnThoat.Click += btnThoat_Click;
+            // 
+            // btnNhap
+            // 
+            btnNhap.BackColor = Color.LightGray;
+            btnNhap.Font = new Font("Times New Roman", 12F);
+            btnNhap.Location = new Point(11, 102);
+            btnNhap.Name = "btnNhap";
+            btnNhap.Size = new Size(82, 41);
+            btnNhap.TabIndex = 13;
+            btnNhap.Text = "Nhập...";
+            btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // btnHuyBo
             // 
@@ -228,5 +256,7 @@
         private Button btnThem;
         private TextBox txtTenHang;
         private Label label1;
+        private Button btnXuat;
+        private Button btnNhap;
     }
 }

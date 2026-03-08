@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             dataGridView = new DataGridView();
-            ID = new DataGridViewTextBoxColumn();
             HoVaTenNhanVien = new DataGridViewTextBoxColumn();
             HoVaTenKhachHang = new DataGridViewTextBoxColumn();
             NgayLap = new DataGridViewTextBoxColumn();
@@ -43,6 +42,7 @@
             btnXoa = new Button();
             btnSua = new Button();
             btnLapHoaDon = new Button();
+            btnNhap = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             groupBox1.SuspendLayout();
             SuspendLayout();
@@ -51,10 +51,10 @@
             // 
             dataGridView.AllowUserToAddRows = false;
             dataGridView.AllowUserToDeleteRows = false;
-            dataGridView.Anchor = AnchorStyles.None;
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView.Columns.AddRange(new DataGridViewColumn[] { ID, HoVaTenNhanVien, HoVaTenKhachHang, NgayLap, TongTienHoaDon, XemChiTiet });
+            dataGridView.Columns.AddRange(new DataGridViewColumn[] { HoVaTenNhanVien, HoVaTenKhachHang, NgayLap, TongTienHoaDon, XemChiTiet });
+            dataGridView.Dock = DockStyle.Fill;
             dataGridView.Location = new Point(3, 23);
             dataGridView.MultiSelect = false;
             dataGridView.Name = "dataGridView";
@@ -63,13 +63,6 @@
             dataGridView.Size = new Size(1182, 451);
             dataGridView.TabIndex = 0;
             dataGridView.CellContentClick += dataGridView_CellContentClick;
-            // 
-            // ID
-            // 
-            ID.DataPropertyName = "ID";
-            ID.HeaderText = "ID";
-            ID.MinimumWidth = 6;
-            ID.Name = "ID";
             // 
             // HoVaTenNhanVien
             // 
@@ -120,7 +113,7 @@
             // btnXuatExcel
             // 
             btnXuatExcel.Font = new Font("Times New Roman", 12F);
-            btnXuatExcel.Location = new Point(963, 508);
+            btnXuatExcel.Location = new Point(903, 509);
             btnXuatExcel.Name = "btnXuatExcel";
             btnXuatExcel.Size = new Size(129, 47);
             btnXuatExcel.TabIndex = 19;
@@ -131,7 +124,7 @@
             // btnTimKiem
             // 
             btnTimKiem.Font = new Font("Times New Roman", 12F);
-            btnTimKiem.Location = new Point(832, 509);
+            btnTimKiem.Location = new Point(772, 510);
             btnTimKiem.Name = "btnTimKiem";
             btnTimKiem.Size = new Size(125, 46);
             btnTimKiem.TabIndex = 17;
@@ -142,7 +135,7 @@
             // btnThoat
             // 
             btnThoat.Font = new Font("Times New Roman", 12F);
-            btnThoat.Location = new Point(718, 509);
+            btnThoat.Location = new Point(658, 510);
             btnThoat.Name = "btnThoat";
             btnThoat.Size = new Size(108, 46);
             btnThoat.TabIndex = 16;
@@ -154,7 +147,7 @@
             // 
             btnInHoaDon.Font = new Font("Times New Roman", 12F);
             btnInHoaDon.ForeColor = Color.Black;
-            btnInHoaDon.Location = new Point(297, 509);
+            btnInHoaDon.Location = new Point(237, 510);
             btnInHoaDon.Name = "btnInHoaDon";
             btnInHoaDon.Size = new Size(194, 46);
             btnInHoaDon.TabIndex = 14;
@@ -166,7 +159,7 @@
             // 
             btnXoa.Font = new Font("Times New Roman", 12F);
             btnXoa.ForeColor = Color.Red;
-            btnXoa.Location = new Point(606, 509);
+            btnXoa.Location = new Point(546, 510);
             btnXoa.Name = "btnXoa";
             btnXoa.Size = new Size(108, 46);
             btnXoa.TabIndex = 13;
@@ -177,7 +170,7 @@
             // btnSua
             // 
             btnSua.Font = new Font("Times New Roman", 12F);
-            btnSua.Location = new Point(496, 509);
+            btnSua.Location = new Point(436, 510);
             btnSua.Name = "btnSua";
             btnSua.Size = new Size(108, 46);
             btnSua.TabIndex = 12;
@@ -189,7 +182,7 @@
             // 
             btnLapHoaDon.Font = new Font("Times New Roman", 12F);
             btnLapHoaDon.ForeColor = Color.Blue;
-            btnLapHoaDon.Location = new Point(97, 509);
+            btnLapHoaDon.Location = new Point(37, 510);
             btnLapHoaDon.Name = "btnLapHoaDon";
             btnLapHoaDon.Size = new Size(194, 46);
             btnLapHoaDon.TabIndex = 11;
@@ -197,11 +190,23 @@
             btnLapHoaDon.UseVisualStyleBackColor = true;
             btnLapHoaDon.Click += btnLapHoaDon_Click;
             // 
+            // btnNhap
+            // 
+            btnNhap.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnNhap.Location = new Point(1054, 509);
+            btnNhap.Name = "btnNhap";
+            btnNhap.Size = new Size(104, 47);
+            btnNhap.TabIndex = 20;
+            btnNhap.Text = "Nhập...";
+            btnNhap.UseVisualStyleBackColor = true;
+            btnNhap.Click += btnNhap_Click;
+            // 
             // frmHoaDon
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1188, 573);
+            Controls.Add(btnNhap);
             Controls.Add(btnXuatExcel);
             Controls.Add(btnTimKiem);
             Controls.Add(btnThoat);
@@ -230,7 +235,7 @@
         private Button btnXoa;
         private Button btnSua;
         private Button btnLapHoaDon;
-        private DataGridViewTextBoxColumn ID;
+        private Button btnNhap;
         private DataGridViewTextBoxColumn HoVaTenNhanVien;
         private DataGridViewTextBoxColumn HoVaTenKhachHang;
         private DataGridViewTextBoxColumn NgayLap;

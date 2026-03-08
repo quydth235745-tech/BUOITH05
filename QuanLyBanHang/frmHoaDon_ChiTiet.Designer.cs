@@ -53,6 +53,8 @@
             btnInHoaDon = new Button();
             btnLuuHoaDon = new Button();
             btnThoat = new Button();
+            btnNhap = new Button();
+            btnXuatExcel = new Button();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numDonGia).BeginInit();
@@ -309,11 +311,35 @@
             btnThoat.UseVisualStyleBackColor = true;
             btnThoat.Click += btnThoat_Click;
             // 
+            // btnNhap
+            // 
+            btnNhap.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnNhap.Location = new Point(1026, 609);
+            btnNhap.Name = "btnNhap";
+            btnNhap.Size = new Size(104, 47);
+            btnNhap.TabIndex = 22;
+            btnNhap.Text = "Nhập...";
+            btnNhap.UseVisualStyleBackColor = true;
+            btnNhap.Click += btnNhap_Click;
+            // 
+            // btnXuatExcel
+            // 
+            btnXuatExcel.Font = new Font("Times New Roman", 12F);
+            btnXuatExcel.Location = new Point(875, 609);
+            btnXuatExcel.Name = "btnXuatExcel";
+            btnXuatExcel.Size = new Size(129, 47);
+            btnXuatExcel.TabIndex = 21;
+            btnXuatExcel.Text = "Xuất Excel...";
+            btnXuatExcel.UseVisualStyleBackColor = true;
+            btnXuatExcel.Click += btnXuatExcel_Click;
+            // 
             // frmHoaDon_ChiTiet
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1188, 668);
+            Controls.Add(btnNhap);
+            Controls.Add(btnXuatExcel);
             Controls.Add(btnThoat);
             Controls.Add(btnInHoaDon);
             Controls.Add(btnLuuHoaDon);
@@ -361,5 +387,7 @@
         private DataGridViewTextBoxColumn DonGiaBan;
         private DataGridViewTextBoxColumn SoLuongBan;
         private DataGridViewTextBoxColumn ThanhTien;
+        private Button btnNhap;
+        private Button btnXuatExcel;
     }
 }

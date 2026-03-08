@@ -1,4 +1,6 @@
-﻿using QuanLyBanHang.Data;
+﻿using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
+using QuanLyBanHang.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,6 +8,8 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using System.Linq;
+using ClosedXML.Excel;
 
 namespace QuanLyBanHang
 {
@@ -237,6 +241,128 @@ namespace QuanLyBanHang
         private void btnThoat_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Title = "Nhập dữ liệu từ tập tin Excel";
+            openFileDialog.Filter = "Tập tin Excel|*.xls;*.xlsx";
+            openFileDialog.Multiselect = false;
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    using (XLWorkbook workbook = new XLWorkbook(openFileDialog.FileName))
+                    {
+                        IXLWorksheet worksheet = workbook.Worksheet(1);
+                        bool firstRow = true;
+                        string readRange = "1:1";
+                        foreach (IXLRow row in worksheet.RowsUsed())
+                        {
+                            // Đọc dòng tiêu đề (dòng đầu tiên)
+                            if (firstRow)
+                            {
+                                readRange = string.Format("{0}:{1}", 1, row.LastCellUsed().Address.ColumnNumber);
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                    table.Columns.Add(cell.Value.ToString());
+                                firstRow = false;
+                            }
+                            else // Đọc các dòng nội dung (các dòng tiếp theo)
+                            {
+                                table.Rows.Add();
+                                int cellIndex = 0;
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                {
+                                    table.Rows[table.Rows.Count - 1][cellIndex] = cell.Value.ToString();
+                                    cellIndex++;
+                                }
+                            }
+                        }
+                        if (table.Rows.Count > 0)
+                        {
+                            foreach (DataRow r in table.Rows)
+                            {
+                                LoaiSanPham lsp = new LoaiSanPham();
+                                lsp.TenLoai = r["TenLoai"].ToString();
+                                context.LoaiSanPham.Add(lsp);
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show("Đã nhập thành công " + table.Rows.Count + " dòng.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            frmHoaDon_ChiTiet_Load(sender, e);
+                        }
+                        if (firstRow)
+                            MessageBox.Show("Tập tin Excel rỗng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
+            }
+        }
+
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            // 1. Kiểm tra xem trên lưới (Grid) có dữ liệu không
+            if (hoaDonChiTiet == null || hoaDonChiTiet.Count == 0)
+            {
+                MessageBox.Show("Không có dữ liệu chi tiết sản phẩm để xuất!", "Thông báo");
+                return;
+            }
+
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            // Nếu id > 0 thì đặt tên theo ID, nếu không thì đặt là "HoaDonMoi"
+            string fileNameId = id > 0 ? id.ToString() : "Moi";
+            saveFileDialog.FileName = $"ChiTietHD_{fileNameId}_{DateTime.Now:ddMMyyyy}.xlsx";
+            saveFileDialog.Filter = "Excel Files|*.xlsx";
+
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    table.Columns.Add("Tên sản phẩm", typeof(string));
+                    table.Columns.Add("Số lượng", typeof(int));
+                    table.Columns.Add("Đơn giá", typeof(double));
+                    table.Columns.Add("Thành tiền", typeof(double));
+
+                    // 2. LẤY TRỰC TIẾP TỪ LIST ĐANG HIỆN TRÊN MÀN HÌNH
+                    // Cách này giúp bạn xuất được file kể cả khi CHƯA BẤM LƯU vào CSDL
+                    foreach (var item in hoaDonChiTiet)
+                    {
+                        table.Rows.Add(
+                            item.TenSanPham,
+                            item.SoLuongBan,
+                            (double)item.DonGiaBan,
+                            (double)item.ThanhTien
+                        );
+                    }
+
+                    using (XLWorkbook wb = new XLWorkbook())
+                    {
+                        var sheet = wb.Worksheets.Add(table, "ChiTiet");
+
+                        // Trang trí tiêu đề cho chuyên nghiệp
+                        sheet.Cell(1, 1).Value = id > 0 ? $"CHI TIẾT HÓA ĐƠN SỐ: {id}" : "CHI TIẾT HÓA ĐƠN MỚI";
+                        sheet.Range("A1:D1").Merge().Style.Font.SetBold().Font.SetFontSize(14);
+
+                        // Định dạng cột tiền (Cột 3 và 4)
+                        sheet.Column(3).Style.NumberFormat.Format = "#,##0";
+                        sheet.Column(4).Style.NumberFormat.Format = "#,##0";
+
+                        sheet.Columns().AdjustToContents();
+
+                        wb.SaveAs(saveFileDialog.FileName);
+                        MessageBox.Show("Xuất file Excel chi tiết thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi xuất file: " + ex.Message);
+                }
+            }
         }
     }
 }

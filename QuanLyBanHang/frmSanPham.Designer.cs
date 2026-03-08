@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             groupBox1 = new GroupBox();
+            btnXoay = new Button();
             btnDoiAnh = new Button();
             picHinhAnh = new PictureBox();
             numDonGia = new NumericUpDown();
@@ -61,7 +62,6 @@
             SoLuong = new DataGridViewTextBoxColumn();
             DonGia = new DataGridViewTextBoxColumn();
             HinhAnh = new DataGridViewImageColumn();
-            btnXoay = new Button();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picHinhAnh).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numDonGia).BeginInit();
@@ -103,6 +103,18 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Thông tin sản phẩm";
             groupBox1.Enter += groupBox1_Enter;
+            // 
+            // btnXoay
+            // 
+            btnXoay.BackColor = Color.LightGray;
+            btnXoay.Font = new Font("Times New Roman", 12F);
+            btnXoay.Location = new Point(1064, 82);
+            btnXoay.Name = "btnXoay";
+            btnXoay.Size = new Size(153, 41);
+            btnXoay.TabIndex = 31;
+            btnXoay.Text = "Xoay Ảnh";
+            btnXoay.UseVisualStyleBackColor = false;
+            btnXoay.Click += btnXoay_Click;
             // 
             // btnDoiAnh
             // 
@@ -238,6 +250,7 @@
             btnXuat.TabIndex = 10;
             btnXuat.Text = "Xuất...";
             btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
             // 
             // btnNhap
             // 
@@ -249,6 +262,7 @@
             btnNhap.TabIndex = 9;
             btnNhap.Text = "Nhập...";
             btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // btnTimKiem
             // 
@@ -373,6 +387,7 @@
             dataGridView.Size = new Size(1259, 339);
             dataGridView.TabIndex = 0;
             dataGridView.CellFormatting += dataGridView_CellFormatting;
+            dataGridView.RowPostPaint += dataGridView_RowPostPaint;
             // 
             // STT
             // 
@@ -436,18 +451,6 @@
             HinhAnh.Resizable = DataGridViewTriState.True;
             HinhAnh.SortMode = DataGridViewColumnSortMode.Automatic;
             // 
-            // btnXoay
-            // 
-            btnXoay.BackColor = Color.LightGray;
-            btnXoay.Font = new Font("Times New Roman", 12F);
-            btnXoay.Location = new Point(1064, 82);
-            btnXoay.Name = "btnXoay";
-            btnXoay.Size = new Size(153, 41);
-            btnXoay.TabIndex = 31;
-            btnXoay.Text = "Xoay Ảnh";
-            btnXoay.UseVisualStyleBackColor = false;
-            btnXoay.Click += btnXoay_Click;
-            // 
             // frmSanPham
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -496,6 +499,8 @@
         private Label label4;
         private PictureBox picHinhAnh;
         private Button btnDoiAnh;
+        private Button btnXoay;
+        private Button btnXoayAnh;
         private DataGridViewTextBoxColumn STT;
         private DataGridViewTextBoxColumn TenLoai;
         private DataGridViewTextBoxColumn TenHangSanXuat;
@@ -503,7 +508,5 @@
         private DataGridViewTextBoxColumn SoLuong;
         private DataGridViewTextBoxColumn DonGia;
         private DataGridViewImageColumn HinhAnh;
-        private Button btnXoay;
-        private Button btnXoayAnh;
     }
 }
